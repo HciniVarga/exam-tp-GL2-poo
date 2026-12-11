@@ -1,0 +1,134 @@
+================================================================================
+EXAMEN TP POO 2026 - CORRECTION DE LA MODELISATION (Question 1)
+Enseignante : Oumaima Aouadi | Filière GL | Niveau 2e année
+Etudiant : Mohamed Dhia Hsini | Groupe 1
+================================================================================
+
+CI-DESSOUS : relevé de toutes les erreurs de conception dans le tableau
+de la Partie A (par rapport au cahier des charges), avec justification
+et correction pour chacune.
+
+--------------------------------------------------------------------------------
+1. MoyenPaiement - Attribut 'titulaire' declare public (+)
+--------------------------------------------------------------------------------
+Erreur : l'attribut titulaire est expose en public, violant l'encapsulation.
+Le cahier des charges exige que titulaire et solde ne soient pas exposes.
+Justification : un attribut public peut etre modifie n'importe où, sans
+controle ni invariant. Il doit etre prive avec des accesseurs si besoin.
+Correction : declarer titulaire en private (idem pour solde) et ajouter
+des methodes getTitulaire() / getSolde() si necessaire.
+
+--------------------------------------------------------------------------------
+2. MoyenPaiement - Attribut 'nbPaiements' non statique
+--------------------------------------------------------------------------------
+Erreur : nbPaiements est declare comme un attribut d'instance ordinaire,
+alors qu'il doit etre un compteur partagé par tous les objets.
+Justification : un compteur "partagé par tous les objets" est par definition
+un attribut de classe (static). S'il est d'instance, chaque objet aurait son
+propre compteur a 1, ce qui n'a aucun sens.
+Correction : declarer nbPaiements en public static int, initialise a 0,
+et l'incrementer dans le constructeur (MoyenPaiement.nbPaiements++).
+
+--------------------------------------------------------------------------------
+3. MoyenPaiement - Classe non declaree abstraite
+--------------------------------------------------------------------------------
+Erreur : la classe est declaree comme une classe concrete ordinaire,
+alors que le cahier dit qu'elle n'est jamais instanciee directement.
+Justification : MoyenPaiement est un type commun abstrait. Permettre
+new MoyenPaiement() creerait un objet incomplet sans calculerFrais ni payer
+concrets.
+Correction : declarer la classe abstract. Ajouter au moins une methode
+abstraite (calculerFrais, et possiblement payer) pour rendre l'abstraction
+significative.
+
+--------------------------------------------------------------------------------
+4. MoyenPaiement - calculerFrais sans mot-cle abstract et sans corps
+--------------------------------------------------------------------------------
+Erreur : dans une classe concrete, une methode declaree avec signature
+mais sans corps est une erreur de compilation. Dans une classe abstraite,
+il faut le mot-cle abstract.
+Justification : chaque moyen de paiement calcule ses frais a sa maniere,
+il n'y a pas d'implementation generique possible dans MoyenPaiement.
+Correction : declarer la classe abstraite et la methode
+public abstract double calculerFrais(double montant).
+
+--------------------------------------------------------------------------------
+5. CarteBancaire - Relation d'heritage vers MoyenPaiement manquee
+--------------------------------------------------------------------------------
+Erreur : la colonne Relations indique uniquement "Implémente Remboursable",
+oublie que CarteBancaire herite de MoyenPaiement.
+Justification : une carte bancaire est un moyen de paiement. L'heritage
+est obligatoire pour recuperer titulaire, solde et nbPaiements.
+Correction : CarteBancaire extends MoyenPaiement implements Remboursable.
+
+--------------------------------------------------------------------------------
+6. CarteBancaire - calculerFrais declare avec visibilite insuffisante (~)
+--------------------------------------------------------------------------------
+Erreur : la methode est declaree package-private (~), alors qu'elle
+override une methode abstraite publique de MoyenPaiement.
+Justification : une methode d'implementation ne peut pas reduire la
+visibilite de la methode abstraite qu'elle implemente.
+Correction : declarer public double calculerFrais(double montant).
+
+--------------------------------------------------------------------------------
+7. Portefeuille - "Implémente MoyenPaiement" (MoyenPaiement est une classe)
+--------------------------------------------------------------------------------
+Erreur : on dit "implémente" pour une interface, pas pour une classe.
+Portefeuille doit heriter de MoyenPaiement.
+Justification : Java n'autorise l'heritage simple que d'une seule classe,
+et le mot-cle pour une classe est extends, pas implements.
+Correction : Portefeuille extends MoyenPaiement.
+
+--------------------------------------------------------------------------------
+8. Portefeuille - Implémente Remboursable (incoherence avec le cahier)
+--------------------------------------------------------------------------------
+Erreur : Portefeuille est declare comme implémentant Remboursable,
+alors que le cahier precise que seule la carte bancaire peut etre remboursee.
+Justification : permettre le remboursement d'un portefeuille denature
+le contrat de l'interface Remboursable reserve a CarteBancaire.
+Correction : Portefeuille extends MoyenPaiement seulement (pas Remboursable).
+
+--------------------------------------------------------------------------------
+9. Remboursable - Constante TAUX_REMBOURSEMENT declaree private
+--------------------------------------------------------------------------------
+Erreur : dans une interface, un champ est implicitement public static final.
+Le declarer private est une erreur de conception (et de compilation sur
+certaines versions).
+Justification : une constante d'interface doit etre accessible par toutes
+les classes qui l'implementent.
+Correction : ecrire double TAUX_REMBOURSEMENT = 0.9; (sans modificateur,
+ou explicitement public static final).
+
+--------------------------------------------------------------------------------
+10. Remboursable - Methode rembourser(double montant) avec un corps sans default
+--------------------------------------------------------------------------------
+Erreur : l'interface donne un corps a rembourser sans le mot-cle default.
+Justification : une methode d'interface avec un corps doit etre marquee
+default (Java 8+), sinon elle est abstraite et n'a pas de corps. Le cahier
+decrit un contrat, pas une implementation par defaut.
+Correction : supprimer le corps de rembourser (methode abstraite pure),
+ou ajouter default si une impliquation generique est souhaitee.
+Ici : interface pure, donc signature sans corps.
+
+--------------------------------------------------------------------------------
+11. SoldeInsuffisantException - Herite de Object au lieu de Exception
+--------------------------------------------------------------------------------
+Erreur : la classe est declaree comme une classe ordinaire (herite de Object),
+alors qu'il s'agit d'une exception controlee (checked).
+Justification : une checked exception doit ether heritier de Exception
+(pas de RuntimeException) pour etre declaree avec throws et attrapée
+obligatoirement.
+Correction : public class SoldeInsuffisantException extends Exception.
+
+================================================================================
+RESUME DES RELATIONS CORRIGEES
+================================================================================
+- MoyenPaiement : classe abstraite (racine)
+- CarteBancaire extends MoyenPaiement implements Remboursable
+- Portefeuille extends MoyenPaiement (seulement)
+- Remboursable : interface (TAUX_REMBOURSEMENT = 0.9, rembourser, afficherRecu)
+- SoldeInsuffisantException extends Exception
+
+================================================================================
+FIN DU FICHIER DE CORRECTION DE MODELISATION
+================================================================================
